@@ -395,6 +395,51 @@ PV.Validaciones = (function () {
         return errores;
     }
 
+    function validarDireccionFacturaControlados() {
+        let tieneControlado = false;
+        $("#tblVentaDetalle tbody tr").each(function () {
+            const $fila = $(this);
+            const codigo = ($fila.find(".txtDetalleCodigo").val() || "").trim();
+            if (!codigo) return;
+
+            const tipoControlado = ($fila.data("tipocontrolado") || $fila.attr("data-tipocontrolado") || "01").toString().trim();
+            if (tipoControlado !== "01" && tipoControlado !== "1" && tipoControlado !== "") {
+                tieneControlado = true;
+                return false;
+            }
+        });
+
+        if (!tieneControlado) {
+            return { valido: true };
+        }
+
+        const $ddlFactura = $("#ddlClienteDireccionFacturaId");
+        const $optPred = $ddlFactura.find("option[data-predeterminada='Y']").first();
+
+        if ($optPred.length === 0) {
+            return { valido: true };
+        }
+
+        const idPredeterminada = ($optPred.val() || "").toString().trim();
+        const dirPredeterminada = ($optPred.data("direccion") || "").toString().trim();
+        const idSeleccionada = ($ddlFactura.val() || "").toString().trim();
+
+        if (idPredeterminada && idSeleccionada !== idPredeterminada) {
+            const textoPred = dirPredeterminada
+                ? `<strong>${idPredeterminada}</strong> (${dirPredeterminada})`
+                : `<strong>${idPredeterminada}</strong>`;
+
+            return {
+                valido: false,
+                idPredeterminada: idPredeterminada,
+                direccionPredeterminada: dirPredeterminada,
+                mensaje: `Para ventas con artículos controlados, solo puede seleccionar la dirección de factura predeterminada:<br><br>${textoPred}`
+            };
+        }
+
+        return { valido: true };
+    }
+
     function revalidarControladosEnDetalle() {
         if (PV.Detalle && typeof PV.Detalle.isReadOnly === "function" && PV.Detalle.isReadOnly()) {
             return [];
@@ -853,6 +898,18 @@ PV.Validaciones = (function () {
         const erroresControlados = validarControladosEnDetalle();
         if (erroresControlados.length > 0) {
             revalidarControladosEnDetalle();
+            return;
+        }
+
+        const checkDirFactura = validarDireccionFacturaControlados();
+        if (!checkDirFactura.valido) {
+            Swal.fire({
+                type: "warning",
+                title: "Dirección de Factura no permitida",
+                html: checkDirFactura.mensaje,
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#1ab394"
+            });
             return;
         }
 
