@@ -1919,15 +1919,17 @@ PV.Hotkeys = (function () {
 
         PV.Utils.mostrarModalProgreso("Asignando lotes automáticos...", "Consultando lotes desde SAP...", total);
 
-        $.ajax({
-            url: "/PuntoVenta/Buscar_LotesArticulosBatch",
-            type: "POST",
-            contentType: "application/json",
-            dataType: "json",
-            data: JSON.stringify({
-                Items: codigosItems,
-                CodigoAlmacen: almacen
-            }),
+        function ejecutarConsultaLotesBatch(intento) {
+            var jqXhrLotes = $.ajax({
+                url: "/PuntoVenta/Buscar_LotesArticulosBatch",
+                type: "POST",
+                contentType: "application/json",
+                dataType: "json",
+                timeout: 60000,
+                data: JSON.stringify({
+                    Items: codigosItems,
+                    CodigoAlmacen: almacen
+                }),
             success: function (dictLotes) {
                 dictLotes = dictLotes || {};
                 var sinLoteUnico = [];
@@ -2088,16 +2090,39 @@ PV.Hotkeys = (function () {
                     }
                 });
             },
-            error: function () {
-                PV.Utils._procesando = false;
-                PV.Utils.cerrarModalProgreso(100);
-                Swal.fire({
-                    type: "error",
-                    title: "Error",
-                    text: "Error al realizar la asignación automática de lotes en lote."
-                });
-            }
-        });
+                error: function (xhr, status) {
+                    if (intento < 2) {
+                        setTimeout(function () {
+                            ejecutarConsultaLotesBatch(intento + 1);
+                        }, 800);
+                        return;
+                    }
+
+                    PV.Utils._procesando = false;
+                    var detalleError = (xhr && xhr.responseJSON && xhr.responseJSON.error)
+                        ? xhr.responseJSON.error
+                        : (status === "timeout" ? "Tiempo de espera agotado al consultar SAP." : "Error de conexión con el servidor.");
+
+                    PV.Utils.cerrarModalProgreso(100, function () {
+                        Swal.fire({
+                            type: "error",
+                            title: "Error",
+                            html: "Error al realizar la asignación automática de lotes en lote.<br><small class='text-muted'>" + detalleError + "</small>",
+                            showCancelButton: true,
+                            confirmButtonText: "Reintentar",
+                            cancelButtonText: "Cerrar",
+                            confirmButtonColor: "#1ab394"
+                        }).then(function (res) {
+                            if (res && res.value) {
+                                asignacionAutomaticaLotes();
+                            }
+                        });
+                    });
+                }
+            });
+        }
+
+        ejecutarConsultaLotesBatch(1);
     }
 
     function seleccionarLotesTodos() {
