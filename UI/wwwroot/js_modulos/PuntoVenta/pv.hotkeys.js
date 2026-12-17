@@ -934,23 +934,16 @@ PV.Hotkeys = (function () {
             var mensajeHtml =
                 '<div style="text-align:left; font-size:13px; margin-bottom:10px;">' +
                 '<p>El artículo <strong>' + escaparHtml(item.CODIGO) + ' - ' + escaparHtml(item.DESCRIPCION) + '</strong> ya se encuentra en el detalle de la venta.</p>' +
-                '<p class="mb-0 font-weight-bold" style="color:#333;">¿Desea agregarlo de todas formas?</p>' +
+                '<p class="mb-0 font-weight-bold" style="color:#d9534f;">No se permiten artículos duplicados en el detalle.</p>' +
                 '</div>';
 
             Swal.fire({
                 title: "Artículo Duplicado",
                 html: mensajeHtml,
-                type: "question",
+                type: "warning",
                 width: 580,
-                showCancelButton: true,
                 confirmButtonColor: "#1ab394",
-                cancelButtonColor: "#6c757d",
-                confirmButtonText: "Sí, agregar",
-                cancelButtonText: "Cancelar"
-            }).then(function (result) {
-                if (result.value) {
-                    insertarArticuloIndividualBusqueda(item);
-                }
+                confirmButtonText: "Aceptar"
             });
             return;
         }
@@ -1153,44 +1146,29 @@ PV.Hotkeys = (function () {
                 return '<tr><td style="font-weight:600;">' + escaparHtml(d.CODIGO) + '</td><td>' + escaparHtml(d.DESCRIPCION) + '</td></tr>';
             }).join("");
 
+            var noDuplicados = items.filter(function (it) {
+                return codigosExistentes.indexOf((it.CODIGO || "").toUpperCase()) === -1;
+            });
+
             var mensajeHtml =
                 '<div style="text-align:left; font-size:13px; max-height:220px; overflow-y:auto; margin-bottom:12px;">' +
-                '<p>Los siguientes <strong>' + duplicados.length + '</strong> artículo(s) ya se encuentran en el detalle de la venta:</p>' +
+                '<p>Los siguientes <strong>' + duplicados.length + '</strong> artículo(s) ya se encuentran en el detalle y fueron omitidos (no se permiten duplicados):</p>' +
                 '<table class="table table-sm table-bordered" style="width:100%; margin-bottom:8px;">' +
                 '<thead><tr style="background-color:#1ab394; color:white;"><th style="background-color:#1ab394; color:white; width:110px;">Código</th><th style="background-color:#1ab394; color:white;">Descripción</th></tr></thead>' +
                 '<tbody>' + filasHtml + '</tbody>' +
                 '</table>' +
-                '<p class="mb-0 font-weight-bold" style="color:#333;">¿Desea agregarlos de todas formas?</p>' +
                 '</div>';
 
             Swal.fire({
-                title: "Artículos Duplicados",
+                title: "Artículos Duplicados Omitidos",
                 html: mensajeHtml,
-                type: "question",
+                type: "warning",
                 width: 700,
-                showCancelButton: true,
                 confirmButtonColor: "#1ab394",
-                cancelButtonColor: "#6c757d",
-                confirmButtonText: "Sí, agregar",
-                cancelButtonText: "Omitir duplicados"
-            }).then(function (result) {
-                if (result.value) {
-                    ejecutarInsercionArticulosEnLote(items);
-                } else {
-                    var noDuplicados = items.filter(function (it) {
-                        return codigosExistentes.indexOf((it.CODIGO || "").toUpperCase()) === -1;
-                    });
-                    if (noDuplicados.length > 0) {
-                        ejecutarInsercionArticulosEnLote(noDuplicados);
-                    } else {
-                        Swal.fire({
-                            type: "info",
-                            title: "Artículos omitidos",
-                            text: "No se agregaron artículos al detalle porque todos los seleccionados ya estaban presentes.",
-                            timer: 1500,
-                            showConfirmButton: false
-                        });
-                    }
+                confirmButtonText: "Aceptar"
+            }).then(function () {
+                if (noDuplicados.length > 0) {
+                    ejecutarInsercionArticulosEnLote(noDuplicados);
                 }
             });
             return;

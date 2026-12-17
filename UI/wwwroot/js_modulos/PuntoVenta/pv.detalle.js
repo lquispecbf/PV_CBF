@@ -1903,20 +1903,14 @@ PV.Detalle = (function () {
         if (!duplicado) return Promise.resolve(true);
 
         return Swal.fire({
-            type: "question",
-            title: "Item duplicado",
-            text: "El item ya ha sido agregado con anterioridad. ¿Desea agregarlo nuevamente?",
-            showCancelButton: true,
-            confirmButtonText: "Sí",
-            cancelButtonText: "No",
-            focusConfirm: false,
-            focusCancel: false
-        }).then(function (result) {
-            if (!result.value) {
-                limpiarFilaDetalle($fila);
-                return false;
-            }
-            return true;
+            type: "warning",
+            title: "Artículo duplicado",
+            text: "El artículo ya se encuentra agregado en el detalle de la venta. No se permiten artículos duplicados.",
+            confirmButtonText: "Aceptar",
+            confirmButtonColor: "#1ab394"
+        }).then(function () {
+            limpiarFilaDetalle($fila);
+            return false;
         });
     }
 
