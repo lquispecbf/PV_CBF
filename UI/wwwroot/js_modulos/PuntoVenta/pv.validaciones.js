@@ -373,6 +373,24 @@ PV.Validaciones = (function () {
         });
     }
 
+    function validarArticulosDuplicadosEnDetalle() {
+        const vistos = {};
+        const duplicados = [];
+        $("#tblVentaDetalle tbody tr").each(function () {
+            const codigo = ($(this).attr("data-itemcode") || $(this).find(".txtDetalleCodigo").val() || "").trim().toUpperCase();
+            if (!codigo) return;
+            if (vistos[codigo]) {
+                if (duplicados.indexOf(codigo) === -1) duplicados.push(codigo);
+            } else {
+                vistos[codigo] = true;
+            }
+        });
+        return {
+            valido: duplicados.length === 0,
+            codigos: duplicados
+        };
+    }
+
     function validarControladosEnDetalle() {
         const errores = [];
         $("#tblVentaDetalle tbody tr").each(function () {
@@ -393,6 +411,51 @@ PV.Validaciones = (function () {
             }
         });
         return errores;
+    }
+
+    function validarDireccionFacturaControlados() {
+        let tieneControlado = false;
+        $("#tblVentaDetalle tbody tr").each(function () {
+            const $fila = $(this);
+            const codigo = ($fila.find(".txtDetalleCodigo").val() || "").trim();
+            if (!codigo) return;
+
+            const tipoControlado = ($fila.data("tipocontrolado") || $fila.attr("data-tipocontrolado") || "01").toString().trim();
+            if (tipoControlado !== "01" && tipoControlado !== "1" && tipoControlado !== "") {
+                tieneControlado = true;
+                return false;
+            }
+        });
+
+        if (!tieneControlado) {
+            return { valido: true };
+        }
+
+        const $ddlFactura = $("#ddlClienteDireccionFacturaId");
+        const $optPred = $ddlFactura.find("option[data-predeterminada='Y']").first();
+
+        if ($optPred.length === 0) {
+            return { valido: true };
+        }
+
+        const idPredeterminada = ($optPred.val() || "").toString().trim();
+        const dirPredeterminada = ($optPred.data("direccion") || "").toString().trim();
+        const idSeleccionada = ($ddlFactura.val() || "").toString().trim();
+
+        if (idPredeterminada && idSeleccionada !== idPredeterminada) {
+            const textoPred = dirPredeterminada
+                ? `<strong>${idPredeterminada}</strong> (${dirPredeterminada})`
+                : `<strong>${idPredeterminada}</strong>`;
+
+            return {
+                valido: false,
+                idPredeterminada: idPredeterminada,
+                direccionPredeterminada: dirPredeterminada,
+                mensaje: `Para ventas con artículos controlados, solo puede seleccionar la dirección de factura predeterminada:<br><br>${textoPred}`
+            };
+        }
+
+        return { valido: true };
     }
 
     function revalidarControladosEnDetalle() {
@@ -815,6 +878,18 @@ PV.Validaciones = (function () {
         if (!PV.Utils.puedeInteractuar()) return;
         if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
 
+        const checkDuplicados = validarArticulosDuplicadosEnDetalle();
+        if (!checkDuplicados.valido) {
+            Swal.fire({
+                type: "warning",
+                title: "Artículos duplicados en el detalle",
+                html: "No se permiten artículos duplicados en el detalle de la venta:<br><br><strong>" + checkDuplicados.codigos.join(", ") + "</strong>",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#1ab394"
+            });
+            return;
+        }
+
         const checkSap = validarArticulosSapEnDetalle("Z");
         if (!checkSap.valido) {
             Swal.fire({
@@ -853,6 +928,18 @@ PV.Validaciones = (function () {
         const erroresControlados = validarControladosEnDetalle();
         if (erroresControlados.length > 0) {
             revalidarControladosEnDetalle();
+            return;
+        }
+
+        const checkDirFactura = validarDireccionFacturaControlados();
+        if (!checkDirFactura.valido) {
+            Swal.fire({
+                type: "warning",
+                title: "Dirección de Factura no permitida",
+                html: checkDirFactura.mensaje,
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#1ab394"
+            });
             return;
         }
 
@@ -1558,6 +1645,13 @@ PV.Validaciones = (function () {
             };
         });
 
+        var codigosEnDetalle = {};
+        $("#tblVentaDetalle tbody tr").each(function () {
+            var c = ($(this).attr("data-itemcode") || "").trim().toUpperCase();
+            if (c) codigosEnDetalle[c] = true;
+        });
+        var codigosImportadosExcel = {};
+
         PV.Detalle.cargarDetalleArticulosVentaBatch(itemsParaConsultar, listaPrecio, almacen, cliente, function (dictResultados) {
             var exitosos = 0;
             var errores = [];
@@ -1570,6 +1664,18 @@ PV.Validaciones = (function () {
                     var itemActual = _datosExcel[index];
                     var codUpper = (itemActual.codigo || "").toUpperCase();
                     var data = dictResultados[codUpper];
+
+                    if (codigosEnDetalle[codUpper]) {
+                        errores.push({
+                            fila: itemActual.fila,
+                            codigo: itemActual.codigo,
+                            esDuplicado: true,
+                            error: codigosImportadosExcel[codUpper]
+                                ? "Artículo duplicado en Excel (se importó solo la primera ocurrencia)"
+                                : "Artículo duplicado (ya existe en el detalle)"
+                        });
+                        continue;
+                    }
 
                     if (data && data.ARTICULO) {
                         var checkControlado = validarArticuloControlado(data.ARTICULO.TIPO_CONTROLADO);
@@ -1598,6 +1704,8 @@ PV.Validaciones = (function () {
                             omitirFechasVencimientoAjax: true,
                             omitirFraccionadoAjax: true
                         });
+                        codigosEnDetalle[codUpper] = true;
+                        codigosImportadosExcel[codUpper] = true;
                         exitosos++;
                     } else {
                         errores.push({
@@ -1651,7 +1759,11 @@ PV.Validaciones = (function () {
             htmlErrores += '<table class="table table-sm table-bordered table-striped mb-0" style="font-size:12px">';
             htmlErrores += '<thead><tr style="background-color:#1ab394;color:white;"><th style="background-color:#1ab394;color:white;width:60px;text-align:center;border-color:#16987e;">Fila</th><th style="background-color:#1ab394;color:white;border-color:#16987e;">Código</th><th style="background-color:#1ab394;color:white;border-color:#16987e;">Observación</th></tr></thead><tbody>';
             errores.forEach(function (e) {
-                htmlErrores += '<tr><td class="text-center">' + e.fila + '</td><td><b>' + e.codigo + '</b></td><td class="text-danger">' + e.error + '</td></tr>';
+                if (e.esDuplicado) {
+                    htmlErrores += '<tr style="background-color:#fcf8e3;"><td class="text-center"><b>' + e.fila + '</b></td><td><b>' + e.codigo + '</b></td><td><span class="label label-warning" style="font-size:11px;">DUPLICADO</span> <span style="color:#8a6d3b;font-weight:600;">' + e.error + '</span></td></tr>';
+                } else {
+                    htmlErrores += '<tr><td class="text-center">' + e.fila + '</td><td><b>' + e.codigo + '</b></td><td class="text-danger">' + e.error + '</td></tr>';
+                }
             });
             htmlErrores += '</tbody></table></div>';
 
