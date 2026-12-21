@@ -375,7 +375,14 @@
 
                                         <div class="col-md-3 col-lg-3 col-xl-2">
                                             <label>Id Dir. Factura</label>
-                                            <select id="ddlClienteDireccionFacturaId" class="form-control form-control-sm"></select>
+                                            <div class="input-group input-group-sm">
+                                                <select id="ddlClienteDireccionFacturaId" class="form-control form-control-sm"></select>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="btnInfoControladosDireccionFactura" class="btn btn-outline-success" title="Ver autorización de productos controlados en esta dirección de factura" tabindex="-1">
+                                                        <i class="fa fa-info-circle"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div class="col-md-9 col-lg-9 col-xl-4">
@@ -2561,10 +2568,10 @@
 </script>
 <script         src="~/js_modulos/PuntoVenta/pv.core.js?v=1.0.54"></script>
 <script    src="~/js_modulos/PuntoVenta/pv.catalogos.js?v=1.0.53"></script>
-<script      src="~/js_modulos/PuntoVenta/pv.cliente.js?v=1.0.53"></script>
+<script      src="~/js_modulos/PuntoVenta/pv.cliente.js?v=1.0.54"></script>
 <script      src="~/js_modulos/PuntoVenta/pv.detalle.js?v=1.0.54"></script>
 <script      src="~/js_modulos/PuntoVenta/pv.hotkeys.js?v=1.0.55"></script>
-<script src="~/js_modulos/PuntoVenta/pv.validaciones.js?v=1.0.57"></script>
+<script src="~/js_modulos/PuntoVenta/pv.validaciones.js?v=1.0.58"></script>
 <script       src="~/js_modulos/PuntoVenta/pv.drafts.js?v=1.0.53"></script>
 <script        src="~/js_modulos/PuntoVenta/js_venta.js?v=1.0.57"></script>
 <script>

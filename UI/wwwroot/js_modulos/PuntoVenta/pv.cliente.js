@@ -295,11 +295,14 @@ PV.Cliente = (function () {
             cargarDesgloseCredito();
         });
         $(document).off("click.infoControlados", "#btnInfoControladosDireccion").on("click.infoControlados", "#btnInfoControladosDireccion", function () {
-            mostrarInfoControladosDireccion();
+            mostrarInfoControladosDireccion("ENVIO");
+        });
+        $(document).off("click.infoControladosFactura", "#btnInfoControladosDireccionFactura").on("click.infoControladosFactura", "#btnInfoControladosDireccionFactura", function () {
+            mostrarInfoControladosDireccion("FACTURA");
         });
     }
 
-    function mostrarInfoControladosDireccion() {
+    function mostrarInfoControladosDireccion(tipoDir) {
         const codigoCliente = $("#txtClienteCodigo").val();
         if (!codigoCliente) {
             Swal.fire({
@@ -311,19 +314,23 @@ PV.Cliente = (function () {
             return;
         }
 
-        const $opt = $("#ddlClienteDireccionEnvioId option:selected");
-        const dirCodigo = $("#ddlClienteDireccionEnvioId").val();
+        const esFactura = (tipoDir || "ENVIO").toString().toUpperCase() === "FACTURA";
+        const selectorDdl = esFactura ? "#ddlClienteDireccionFacturaId" : "#ddlClienteDireccionEnvioId";
+        const selectorTxt = esFactura ? "#txtClienteDireccionFactura" : "#txtClienteDireccionEnvio";
+
+        const $opt = $(selectorDdl + " option:selected");
+        const dirCodigo = $(selectorDdl).val();
         if (!dirCodigo || $opt.length === 0) {
             Swal.fire({
                 type: "warning",
                 title: "Dirección no seleccionada",
-                text: "Debe seleccionar una dirección de envío.",
+                text: esFactura ? "Debe seleccionar una dirección de factura." : "Debe seleccionar una dirección de envío.",
                 confirmButtonColor: "#1ab394"
             });
             return;
         }
 
-        const dirTexto = ($("#txtClienteDireccionEnvio").val() || $opt.data("direccion") || dirCodigo).toString().trim();
+        const dirTexto = ($(selectorTxt).val() || $opt.data("direccion") || dirCodigo).toString().trim();
         const prec = ($opt.data("prec") || $opt.attr("data-prec") || "NO").toString().toUpperCase();
         const psi = ($opt.data("psi") || $opt.attr("data-psi") || "NO").toString().toUpperCase();
         const estu = ($opt.data("estu") || $opt.attr("data-estu") || "NO").toString().toUpperCase();

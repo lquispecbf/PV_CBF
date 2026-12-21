@@ -337,12 +337,15 @@ PV.Validaciones = (function () {
         };
     }
 
-    function mostrarAlertaControladosNoAutorizados(listaErrores, titulo) {
+    function mostrarAlertaControladosNoAutorizados(listaErrores, titulo, mensajeSubtitulo) {
         if (!listaErrores || listaErrores.length === 0) return;
+
+        var textoSubtitulo = mensajeSubtitulo ||
+            'Los siguientes artículos <strong>NO están autorizados</strong> para ser comercializados en el local / dirección de envío seleccionada:';
 
         var htmlTabla = '<div style="max-height:300px; overflow-y:auto; margin-top:10px; text-align:left;">';
         htmlTabla += '<p class="text-danger font-weight-bold" style="font-size:13px; margin-bottom:8px;">' +
-            'Los siguientes artículos <strong>NO están autorizados</strong> para ser comercializados en el local / dirección de envío seleccionada:</p>';
+            textoSubtitulo + '</p>';
         htmlTabla += '<table class="table table-bordered table-striped table-hover mb-0" style="font-size:12px; width:100%;">';
         htmlTabla += '<thead>' +
             '<tr style="background-color:#1ab394; color:white;">' +
@@ -414,48 +417,49 @@ PV.Validaciones = (function () {
     }
 
     function validarDireccionFacturaControlados() {
-        let tieneControlado = false;
+        const $optFactura = $("#ddlClienteDireccionFacturaId option:selected");
+        const idFactura = ($("#ddlClienteDireccionFacturaId").val() || "").toString().trim();
+
+        const prec = ($optFactura.data("prec") || $optFactura.attr("data-prec") || "NO").toString().toUpperCase();
+        const psi = ($optFactura.data("psi") || $optFactura.attr("data-psi") || "NO").toString().toUpperCase();
+        const estu = ($optFactura.data("estu") || $optFactura.attr("data-estu") || "NO").toString().toUpperCase();
+        const psiIv = ($optFactura.data("psi-iv") || $optFactura.data("psiIv") || $optFactura.attr("data-psi-iv") || "NO").toString().toUpperCase();
+
+        const esAut = function (val) {
+            return val === "SI" || val === "Y" || val === "1";
+        };
+
+        const errores = [];
         $("#tblVentaDetalle tbody tr").each(function () {
             const $fila = $(this);
             const codigo = ($fila.find(".txtDetalleCodigo").val() || "").trim();
             if (!codigo) return;
 
-            const tipoControlado = ($fila.data("tipocontrolado") || $fila.attr("data-tipocontrolado") || "01").toString().trim();
-            if (tipoControlado !== "01" && tipoControlado !== "1" && tipoControlado !== "") {
-                tieneControlado = true;
-                return false;
+            const tipo = ($fila.data("tipocontrolado") || $fila.attr("data-tipocontrolado") || "01").toString().trim();
+            if (tipo === "01" || tipo === "1" || !tipo) return;
+
+            let autorizado = false;
+            if ($optFactura.length > 0 && idFactura) {
+                if (tipo === "02" || tipo === "2") autorizado = esAut(prec);
+                else if (tipo === "03" || tipo === "3") autorizado = esAut(psi);
+                else if (tipo === "04" || tipo === "4") autorizado = esAut(estu);
+                else if (tipo === "05" || tipo === "5") autorizado = esAut(psiIv);
+            }
+
+            if (!autorizado) {
+                const descripcion = ($fila.find(".txtDetalleDescripcion").val() || codigo).trim();
+                errores.push({
+                    codigo: codigo,
+                    descripcion: descripcion,
+                    tipo: _obtenerNombreTipoControlado(tipo)
+                });
             }
         });
 
-        if (!tieneControlado) {
-            return { valido: true };
-        }
-
-        const $ddlFactura = $("#ddlClienteDireccionFacturaId");
-        const $optPred = $ddlFactura.find("option[data-predeterminada='Y']").first();
-
-        if ($optPred.length === 0) {
-            return { valido: true };
-        }
-
-        const idPredeterminada = ($optPred.val() || "").toString().trim();
-        const dirPredeterminada = ($optPred.data("direccion") || "").toString().trim();
-        const idSeleccionada = ($ddlFactura.val() || "").toString().trim();
-
-        if (idPredeterminada && idSeleccionada !== idPredeterminada) {
-            const textoPred = dirPredeterminada
-                ? `<strong>${idPredeterminada}</strong> (${dirPredeterminada})`
-                : `<strong>${idPredeterminada}</strong>`;
-
-            return {
-                valido: false,
-                idPredeterminada: idPredeterminada,
-                direccionPredeterminada: dirPredeterminada,
-                mensaje: `Para ventas con artículos controlados, solo puede seleccionar la dirección de factura predeterminada:<br><br>${textoPred}`
-            };
-        }
-
-        return { valido: true };
+        return {
+            valido: errores.length === 0,
+            errores: errores
+        };
     }
 
     function revalidarControladosEnDetalle() {
@@ -933,13 +937,11 @@ PV.Validaciones = (function () {
 
         const checkDirFactura = validarDireccionFacturaControlados();
         if (!checkDirFactura.valido) {
-            Swal.fire({
-                type: "warning",
-                title: "Dirección de Factura no permitida",
-                html: checkDirFactura.mensaje,
-                confirmButtonText: "Aceptar",
-                confirmButtonColor: "#1ab394"
-            });
+            mostrarAlertaControladosNoAutorizados(
+                checkDirFactura.errores,
+                "Productos Controlados No Autorizados en Dir. Factura",
+                "Los siguientes artículos <strong>NO están autorizados</strong> para ser comercializados en la dirección de factura seleccionada:"
+            );
             return;
         }
 
