@@ -420,6 +420,10 @@ PV.Validaciones = (function () {
         const $optFactura = $("#ddlClienteDireccionFacturaId option:selected");
         const idFactura = ($("#ddlClienteDireccionFacturaId").val() || "").toString().trim();
 
+        if (($optFactura.attr("data-predeterminada") || "").toString().trim().toUpperCase() === "Y") {
+            return { valido: true, errores: [] };
+        }
+
         const prec = ($optFactura.data("prec") || $optFactura.attr("data-prec") || "NO").toString().toUpperCase();
         const psi = ($optFactura.data("psi") || $optFactura.attr("data-psi") || "NO").toString().toUpperCase();
         const estu = ($optFactura.data("estu") || $optFactura.attr("data-estu") || "NO").toString().toUpperCase();
