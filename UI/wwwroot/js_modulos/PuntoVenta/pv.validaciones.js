@@ -298,6 +298,7 @@ PV.Validaciones = (function () {
         if (tipo === "03" || tipo === "3") return "Psicotrópicos";
         if (tipo === "04" || tipo === "4") return "Estupefacientes";
         if (tipo === "05" || tipo === "5") return "Psicotrópicos IV B";
+        if (tipo === "06" || tipo === "6") return "Alcohol";
         return "Controlado";
     }
 
@@ -316,6 +317,7 @@ PV.Validaciones = (function () {
         var psi = ($optEnvio.data("psi") || "NO").toString().toUpperCase();
         var estu = ($optEnvio.data("estu") || "NO").toString().toUpperCase();
         var psiIv = ($optEnvio.data("psi-iv") || $optEnvio.data("psiIv") || "NO").toString().toUpperCase();
+        var alco = ($optEnvio.data("alco") || "NO").toString().toUpperCase();
 
         var autorizado = false;
         var tipoNombre = _obtenerNombreTipoControlado(tipo);
@@ -328,6 +330,8 @@ PV.Validaciones = (function () {
             autorizado = (estu === "SI" || estu === "Y" || estu === "1");
         } else if (tipo === "05" || tipo === "5") {
             autorizado = (psiIv === "SI" || psiIv === "Y" || psiIv === "1");
+        } else if (tipo === "06" || tipo === "6") {
+            autorizado = (alco === "SI" || alco === "Y" || alco === "1");
         }
 
         return {
@@ -428,6 +432,7 @@ PV.Validaciones = (function () {
         const psi = ($optFactura.data("psi") || $optFactura.attr("data-psi") || "NO").toString().toUpperCase();
         const estu = ($optFactura.data("estu") || $optFactura.attr("data-estu") || "NO").toString().toUpperCase();
         const psiIv = ($optFactura.data("psi-iv") || $optFactura.data("psiIv") || $optFactura.attr("data-psi-iv") || "NO").toString().toUpperCase();
+        const alco = ($optFactura.data("alco") || $optFactura.attr("data-alco") || "NO").toString().toUpperCase();
 
         const esAut = function (val) {
             return val === "SI" || val === "Y" || val === "1";
@@ -448,6 +453,7 @@ PV.Validaciones = (function () {
                 else if (tipo === "03" || tipo === "3") autorizado = esAut(psi);
                 else if (tipo === "04" || tipo === "4") autorizado = esAut(estu);
                 else if (tipo === "05" || tipo === "5") autorizado = esAut(psiIv);
+                else if (tipo === "06" || tipo === "6") autorizado = esAut(alco);
             }
 
             if (!autorizado) {

@@ -335,6 +335,7 @@ PV.Cliente = (function () {
         const psi = ($opt.data("psi") || $opt.attr("data-psi") || "NO").toString().toUpperCase();
         const estu = ($opt.data("estu") || $opt.attr("data-estu") || "NO").toString().toUpperCase();
         const psiIv = ($opt.data("psi-iv") || $opt.data("psiIv") || $opt.attr("data-psi-iv") || "NO").toString().toUpperCase();
+        const alco = ($opt.data("alco") || $opt.attr("data-alco") || "NO").toString().toUpperCase();
 
         const esSi = function (val) {
             return val === "SI" || val === "Y" || val === "1";
@@ -352,7 +353,8 @@ PV.Cliente = (function () {
             { nombre: "Precursores", codigo: "02", auth: prec },
             { nombre: "Psicotrópicos", codigo: "03", auth: psi },
             { nombre: "Estupefacientes", codigo: "04", auth: estu },
-            { nombre: "Psicotrópicos IV B", codigo: "05", auth: psiIv }
+            { nombre: "Psicotrópicos IV B", codigo: "05", auth: psiIv },
+            { nombre: "Alcohol", codigo: "06", auth: alco }
         ];
 
         let html = '<div style="text-align:left; margin-top:5px;">';
@@ -502,7 +504,8 @@ PV.Cliente = (function () {
                             data-prec="${item.U_CBF_PREC || 'NO'}"
                             data-psi="${item.U_CBF_PSI || 'NO'}"
                             data-estu="${item.U_CBF_ESTU || 'NO'}"
-                            data-psi-iv="${item.U_CBF_PSI_IV || 'NO'}">
+                            data-psi-iv="${item.U_CBF_PSI_IV || 'NO'}"
+                            data-alco="${item.U_CBF_ALCO || 'NO'}">
                         ${item.CODIGO_DIRECCION}
                      </option>`;
             });

@@ -19,4 +19,5 @@ public class DireccionClienteSapDTO
     public string U_CBF_PSI { get; set; } = "NO";
     public string U_CBF_ESTU { get; set; } = "NO";
     public string U_CBF_PSI_IV { get; set; } = "NO";
+    public string U_CBF_ALCO { get; set; } = "NO";
 }
