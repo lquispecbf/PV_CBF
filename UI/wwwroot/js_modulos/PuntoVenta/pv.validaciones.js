@@ -104,10 +104,24 @@ PV.Validaciones = (function () {
         if (!$("#ddlLogisticaTipoEmbalaje").val()) errores.push("Debe seleccionar un tipo de embalaje.");
         if (!$("#ddlLogisticaLugarEntrega").val()) errores.push("Debe seleccionar un lugar de entrega.");
         if (!fechaEntrega) errores.push("Debe ingresar una fecha de entrega.");
-        if (!$("#ddlLogisticaHoraEntrega").val()) {
+        const horaEntregaVal = ($("#ddlLogisticaHoraEntrega").val() || "").trim();
+        const horaEntregaTxt = ($("#ddlLogisticaHoraEntrega option:selected").text() || "").trim();
+        const lugarEntregaHoraVal = ($("#ddlLogisticaLugarEntrega").val() || "").trim().toUpperCase();
+        const lugarEntregaHoraTxt = ($("#ddlLogisticaLugarEntrega option:selected").text() || "").trim().toUpperCase();
+        const esLugarRestringidoHora = ["AGENCIA", "CENTRO", "DOMICILIO"].includes(lugarEntregaHoraVal) || ["AGENCIA", "CENTRO", "DOMICILIO"].includes(lugarEntregaHoraTxt);
+
+        if (!horaEntregaVal) {
             errores.push("Debe seleccionar una hora de entrega.");
         } else if ($("#ddlLogisticaHoraEntrega option:selected").is(":disabled")) {
             errores.push("La hora de entrega seleccionada ya no se encuentra disponible para la fecha seleccionada.");
+        } else if (esLugarRestringidoHora) {
+            const ahoraCheck = new Date();
+            const hoyDdMm = String(ahoraCheck.getDate()).padStart(2, "0") + "/" + String(ahoraCheck.getMonth() + 1).padStart(2, "0") + "/" + ahoraCheck.getFullYear();
+            const fechaEntCheck = ($("#txtLogisticaFechaEntrega").val() || "").trim();
+            const esHora1Pm = /(^|\D)13(:|\b)/.test(horaEntregaVal) || /1\s*:\s*00\s*(p\.?\s*m\.?|pm)/i.test(horaEntregaTxt) || /1\s*:\s*00\s*(p\.?\s*m\.?|pm)/i.test(horaEntregaVal);
+            if (fechaEntCheck === hoyDdMm && ahoraCheck.getHours() >= 12 && esHora1Pm) {
+                errores.push("A partir de las 12:00 p.m. no se puede seleccionar el horario de entrega 1:00 p.m.");
+            }
         }
         if (!$("#ddlLogisticaModoEnvio").val()) errores.push("Debe seleccionar un modo de envío.");
 

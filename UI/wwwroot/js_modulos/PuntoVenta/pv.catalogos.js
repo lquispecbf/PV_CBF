@@ -303,8 +303,14 @@ PV.Catalogos = (function () {
                 }
 
                 let disabled = false;
-                if (!isReadOnly && esHoy && horaOpcion !== -1 && horaOpcion <= horaActual) {
-                    disabled = true;
+                if (!isReadOnly && esHoy && horaOpcion !== -1) {
+                    if (horaOpcion <= horaActual) {
+                        disabled = true;
+                    }
+                    // Si es lugar restringido y ya son las 12:00 p.m. o más, bloquear 1:00 p.m. (hora 13)
+                    if (esRestringido && horaOpcion === 13 && horaActual >= 12) {
+                        disabled = true;
+                    }
                 }
 
                 if (valActual && (String(item.CODIGO).trim() === valActual || String(item.NOMBRE).trim() === valActual)) {
