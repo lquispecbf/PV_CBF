@@ -1944,7 +1944,9 @@ PV.Hotkeys = (function () {
                         return new Date(da[2], da[1] - 1, da[0]) - new Date(db[2], db[1] - 1, db[0]);
                     });
 
-                    var esPza = PV.Detalle.esUmdPza(item.$fila);
+                    var esPza = (PV.Detalle && typeof PV.Detalle.tieneUmdPzaHabilitada === "function")
+                        ? PV.Detalle.tieneUmdPzaHabilitada(item.$fila)
+                        : PV.Detalle.esUmdPza(item.$fila);
                     var restante = item.cantidadAsignar;
                     var asignados = [];
 

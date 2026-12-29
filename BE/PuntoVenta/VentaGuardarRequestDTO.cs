@@ -29,6 +29,7 @@ public class VentaGuardarRequestDTO
     public string? PRICE_LIST { get; set; }
     public string? DOCTYPE { get; set; }
     public string? PAYFORM { get; set; }
+    public string? PAYFORM_TEXT { get; set; }
     public string? AGENCY_DATA { get; set; }
     public string? PACKING_TYPE { get; set; }
     public string? SEND_MODE { get; set; }

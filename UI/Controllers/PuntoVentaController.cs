@@ -358,6 +358,14 @@ namespace UI.Controllers
             CargarViewBagPermisos(permisosPv);
             return View();
         }
+
+        [RequierePermisoVista]
+        public async Task<IActionResult> ProductoVentaContado()
+        {
+            var permisosPv = await ObtenerPermisosPvActualesAsync();
+            CargarViewBagPermisos(permisosPv);
+            return View();
+        }
         #endregion
 
 
@@ -1070,6 +1078,45 @@ namespace UI.Controllers
         public async Task<IActionResult> Buscar_ArticulosMerch([FromBody] MerchBusquedaFiltroDTO? filtro)
         {
             return await ProxyPostAsync("api/PuntoVenta/Buscar_ArticulosMerch", filtro);
+        }
+
+        #endregion
+
+        #region Productos Ventas Contado (Proxy)
+
+        [RequierePermisoModulo("PuntoVenta:ProductoVentaContado")]
+        [HttpPost]
+        public async Task<IActionResult> Buscar_ProductosVentaContado([FromBody] ProductoVentaContadoFiltroDTO filtro)
+        {
+            return await ProxyPostAsync("api/PuntoVenta/Buscar_ProductosVentaContado", filtro);
+        }
+
+        [RequierePermisoModulo("PuntoVenta:ProductoVentaContado")]
+        [HttpPost]
+        public async Task<IActionResult> Obtener_ProductoVentaContado([FromBody] ProductoVentaContadoIdDTO dto)
+        {
+            return await ProxyPostAsync("api/PuntoVenta/Obtener_ProductoVentaContado", dto);
+        }
+
+        [RequierePermisoModulo("PuntoVenta:ProductoVentaContado")]
+        [HttpPost]
+        public async Task<IActionResult> Insertar_ProductoVentaContado([FromBody] ProductoVentaContadoGuardarDTO dto)
+        {
+            return await ProxyPostAsync("api/PuntoVenta/Insertar_ProductoVentaContado", dto);
+        }
+
+        [RequierePermisoModulo("PuntoVenta:ProductoVentaContado")]
+        [HttpPost]
+        public async Task<IActionResult> Actualizar_ProductoVentaContado([FromBody] ProductoVentaContadoGuardarDTO dto)
+        {
+            return await ProxyPostAsync("api/PuntoVenta/Actualizar_ProductoVentaContado", dto);
+        }
+
+        [RequierePermisoModulo("PuntoVenta:ProductoVentaContado")]
+        [HttpPost]
+        public async Task<IActionResult> Eliminar_ProductoVentaContado([FromBody] ProductoVentaContadoIdDTO dto)
+        {
+            return await ProxyPostAsync("api/PuntoVenta/Eliminar_ProductoVentaContado", dto);
         }
 
         #endregion

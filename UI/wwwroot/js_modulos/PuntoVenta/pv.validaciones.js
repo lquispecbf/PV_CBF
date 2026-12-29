@@ -222,6 +222,17 @@ PV.Validaciones = (function () {
             if (Math.abs(sumaLotes - baseQty) > 0.01) {
                 errores.push(`El producto "${descripcion}" tiene ${sumaLotes} unidades en lotes, pero la cantidad es ${baseQty}.`);
             }
+
+            if (PV.Detalle && typeof PV.Detalle.tieneUmdPzaHabilitada === "function" && PV.Detalle.tieneUmdPzaHabilitada($(this))) {
+                const lotesDistintos = {};
+                lotes.forEach(function (l) {
+                    const key = String(l.SYSNUMBER || l.DISTNUMBER || "").trim();
+                    if (key) lotesDistintos[key] = true;
+                });
+                if (Object.keys(lotesDistintos).length > 1) {
+                    errores.push(`El producto "${descripcion}" tiene habilitada la UMD PZA y no permite asignar múltiples lotes. Debe asignar todo de un solo lote.`);
+                }
+            }
         });
 
         return errores;
@@ -777,6 +788,7 @@ PV.Validaciones = (function () {
             PRICE_LIST: $("#ddlClienteListaPrecio").val() || "",
             DOCTYPE: $("#ddlFinancieroTipoComprobante").val() || "",
             PAYFORM: $("#ddlFinancieroFormaPago").val() || "",
+            PAYFORM_TEXT: ($("#ddlFinancieroFormaPago option:selected").text() || "").trim(),
             AGENCY_DATA: ($("#txtLogisticaAgencia").val() || "").trim().substring(0, 150),
             PACKING_TYPE: $("#ddlLogisticaTipoEmbalaje").val() || "",
             SEND_MODE: $("#ddlLogisticaModoEnvio").val() || "",
@@ -1284,6 +1296,34 @@ PV.Validaciones = (function () {
                             }
                         }
 
+                        let listaSoloContado = (xhr.responseJSON && (xhr.responseJSON.productosSoloContado || xhr.responseJSON.ProductosSoloContado)) || null;
+                        if (!listaSoloContado && xhr.responseText) {
+                            try {
+                                const parsed = JSON.parse(xhr.responseText);
+                                listaSoloContado = parsed.productosSoloContado || parsed.ProductosSoloContado || null;
+                            } catch (e) { }
+                        }
+                        if (Array.isArray(listaSoloContado) && listaSoloContado.length > 0) {
+                            const filas = listaSoloContado.map(function (p) {
+                                return '<tr>' +
+                                    '<td style="padding:4px 8px;border:1px solid #ddd;">' + $('<div>').text(p.codigo || p.Codigo || '').html() + '</td>' +
+                                    '<td style="padding:4px 8px;border:1px solid #ddd;">' + $('<div>').text(p.descripcion || p.Descripcion || '').html() + '</td>' +
+                                    '</tr>';
+                            }).join('');
+                            Swal.fire({
+                                type: "warning",
+                                title: "No se puede guardar",
+                                html: '<p>' + $('<div>').text(msg).html() + '</p>' +
+                                    '<div style="max-height:220px;overflow-y:auto;text-align:left;">' +
+                                    '<table class="table table-sm table-bordered mb-0" style="width:100%;font-size:12px;">' +
+                                    '<thead><tr>' +
+                                    '<th style="background-color:#1ab394;color:#fff;">Código</th>' +
+                                    '<th style="background-color:#1ab394;color:#fff;">Descripción</th>' +
+                                    '</tr></thead><tbody>' + filas + '</tbody></table></div>'
+                            });
+                            return;
+                        }
+
                         Swal.fire({
                             type: "warning",
                             title: "No se puede guardar",
@@ -1422,6 +1462,34 @@ PV.Validaciones = (function () {
                         if (xhr.responseJSON && xhr.responseJSON.error) {
                             msg = xhr.responseJSON.error;
                         }
+                        let listaSoloContado = (xhr.responseJSON && (xhr.responseJSON.productosSoloContado || xhr.responseJSON.ProductosSoloContado)) || null;
+                        if (!listaSoloContado && xhr.responseText) {
+                            try {
+                                const parsed = JSON.parse(xhr.responseText);
+                                listaSoloContado = parsed.productosSoloContado || parsed.ProductosSoloContado || null;
+                            } catch (e) { }
+                        }
+                        if (Array.isArray(listaSoloContado) && listaSoloContado.length > 0) {
+                            const filas = listaSoloContado.map(function (p) {
+                                return '<tr>' +
+                                    '<td style="padding:4px 8px;border:1px solid #ddd;">' + $('<div>').text(p.codigo || p.Codigo || '').html() + '</td>' +
+                                    '<td style="padding:4px 8px;border:1px solid #ddd;">' + $('<div>').text(p.descripcion || p.Descripcion || '').html() + '</td>' +
+                                    '</tr>';
+                            }).join('');
+                            Swal.fire({
+                                type: "warning",
+                                title: "No se puede guardar",
+                                html: '<p>' + $('<div>').text(msg).html() + '</p>' +
+                                    '<div style="max-height:220px;overflow-y:auto;text-align:left;">' +
+                                    '<table class="table table-sm table-bordered mb-0" style="width:100%;font-size:12px;">' +
+                                    '<thead><tr>' +
+                                    '<th style="background-color:#1ab394;color:#fff;">Código</th>' +
+                                    '<th style="background-color:#1ab394;color:#fff;">Descripción</th>' +
+                                    '</tr></thead><tbody>' + filas + '</tbody></table></div>'
+                            });
+                            return;
+                        }
+
                         Swal.fire({
                             type: "warning",
                             title: "No se puede guardar",

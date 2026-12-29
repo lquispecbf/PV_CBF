@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Productos Ventas Contado";
+    Layout = "~/Views/Shared/MasterPage.cshtml";
+}
+<style>
+    .ui-autocomplete {
+        z-index: 999999 !important;
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        white-space: nowrap;
+    }
+    .ui-menu-item-wrapper {
+        padding: 8px 12px !important;
+        font-size: 14px;
+        min-height: 35px;
+        line-height: 20px;
+        white-space: nowrap;
+    }
+    .ui-state-default,
+    .ui-state-hover,
+    .ui-state-focus,
+    .ui-state-active,
+    .ui-menu-item:hover > .ui-menu-item-wrapper,
+    .ui-menu-item:focus > .ui-menu-item-wrapper {
+        background: #1ab394 !important;
+        border-color: #1ab394 !important;
+        color: white !important;
+    }
+    .input-clear .form-control { border-right: 0; }
+    .input-clear .input-group-append .btn {
+        border-left: 0;
+        border-color: #e5e6e7;
+        background-color: #fff;
+        color: #6c757d;
+    }
+    .input-clear:focus-within .input-group-append .btn { border-color: #1ab394; }
+    #tabla thead th { background-color: #1ab394 !important; color: white !important; }
+</style>
+
+<div class="row wrapper border-bottom white-bg page-heading">
+    <div class="col-lg-10">
+        <h2 class="titulo-pagina">@ViewData["Title"]</h2>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="../Seguridad/Principal">Principal</a></li>
+            <li class="breadcrumb-item"><a>Punto de Venta</a></li>
+            <li class="breadcrumb-item active"><strong>Productos Ventas Contado</strong></li>
+        </ol>
+    </div>
+</div>
+
+<br />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="ibox">
+            <div class="ibox-content">
+
+                <div class="d-flex justify-content-end align-items-center mb-2">
+                    <img id="imgmas" src="../img/mas.png" style="width:20px;height:20px" />
+                    <strong id="btnnuevo" style="cursor:pointer; margin-left:5px;">NUEVO</strong>
+                </div>
+
+                <hr />
+
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-12 col-sm-6 col-md-5 col-lg-4">
+                        <label>Artículo (Código o Descripción)</label>
+                        <div class="input-group input-group-sm input-clear">
+                            <input type="text" id="txtBuscarArticulo" class="form-control" autocomplete="off" maxlength="200" placeholder="Buscar por código o descripción (LIKE)..." />
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary btn-clear-input" title="Limpiar" tabindex="-1">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-3 col-lg-2">
+                        <label>Estado</label>
+                        <select id="ddlEstado" class="form-control form-control-sm">
+                            <option value="1" selected>Activo</option>
+                            <option value="0">Inactivo</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-2 col-lg-2">
+                        <label>&nbsp;</label>
+                        <button id="btnbuscar" class="btn btn-block btn-sm" style="background-color:#1ab394;color:white;">
+                            <i class="fa fa-search"></i> Buscar
+                        </button>
+                    </div>
+
+                </div>
+
+                <br />
+                <hr />
+
+                <div class="row">
+                    <div id="contenedorTabla" class="table-responsive" style="display:none;">
+                        <table id="tabla" class="table table-hover table-striped compact nowrap" style="width:100%;">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo / Editar -->
+<div class="modal fade" id="modalProductoVentaContado" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background-color:#1ab394;color:white">
+                <h4 class="modal-title" id="tituloModal"><strong>Nuevo Producto Venta Contado</strong></h4>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="txtIdProductoVentaContado" value="0" />
+
+                <div class="row">
+                    <div class="col-12 col-md-5">
+                        <label>Artículo SAP (Código o Descripción)</label>
+                        <div class="input-group input-group-sm input-clear">
+                            <input type="text" id="txtModalArticulo" class="form-control autocomplete-articulo-modal" autocomplete="off" maxlength="200" placeholder="Buscar en SAP..." />
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary btn-clear-modal-articulo" title="Limpiar" tabindex="-1">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-7">
+                        <label>Descripción</label>
+                        <input type="text" id="txtModalDescripcion" class="form-control form-control-sm" readonly />
+                    </div>
+                </div>
+
+                <div class="row mt-3" id="divModalEstado" style="display:none;">
+                    <div class="col-12 col-md-4">
+                        <label>Estado</label>
+                        <select id="ddlModalEstado" class="form-control form-control-sm">
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnGuardar"><i class="fa fa-save"></i> Guardar</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fa fa-times"></i> Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    window.PERMISOS_PV = @Html.Raw(ViewBag.PermisosPvJson ?? "{}");
+    (function () {
+        var p = window.PERMISOS_PV || {};
+        for (var k in p) {
+            if (p.hasOwnProperty(k)) {
+                var lowerK = k.charAt(0).toLowerCase() + k.slice(1);
+                var upperK = k.charAt(0).toUpperCase() + k.slice(1);
+                if (p[lowerK] === undefined) p[lowerK] = p[k];
+                if (p[upperK] === undefined) p[upperK] = p[k];
+            }
+        }
+    })();
+</script>
+<script src="~/js_modulos/PuntoVenta/js_producto_venta_contado.js?v=1.0.0"></script>

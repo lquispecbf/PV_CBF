@@ -26,6 +26,10 @@ namespace BE.Seguridad
         public const string ArticuloFraccionadoVer = "ARTICULO_FRACCIONADO.VER";
         public const string ArticuloFraccionadoGestionar = "ARTICULO_FRACCIONADO.GESTIONAR";
 
+        // Módulo Productos Ventas Contado
+        public const string ProductoVentaContadoVer = "PRODUCTO_VENTA_CONTADO.VER";
+        public const string ProductoVentaContadoGestionar = "PRODUCTO_VENTA_CONTADO.GESTIONAR";
+
         // Módulo Stock por Almacén / Reportes
         public const string StockAlmacenVer = "STOCK_ALMACEN.VER";
         public const string StockAlmacenExportar = "STOCK_ALMACEN.EXPORTAR";

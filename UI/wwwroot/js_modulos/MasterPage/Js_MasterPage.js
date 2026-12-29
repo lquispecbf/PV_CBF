@@ -375,6 +375,7 @@ $(document).ready(function () {
                     'menu_venta',
                     'menu_punto_venta_clientes_bloqueados',
                     'menu_punto_venta_articulos_fraccionados',
+                    'menu_punto_venta_productos_venta_contado',
                     'menu_punto_venta_stock_por_almacen',
                     'menu_punto_venta_permisos'
                 ];
@@ -446,6 +447,7 @@ $(document).ready(function () {
             '#menu_venta',
             '#menu_punto_venta_clientes_bloqueados',
             '#menu_punto_venta_articulos_fraccionados',
+            '#menu_punto_venta_productos_venta_contado',
             '#menu_punto_venta_stock_por_almacen'
         ];
 

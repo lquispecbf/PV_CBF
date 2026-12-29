@@ -3535,6 +3535,26 @@ PV.Detalle = (function () {
         return texto === "PZA" || texto === "PIEZA";
     }
 
+    function tieneUmdPzaHabilitada($fila) {
+        if (esUmdPza($fila)) return true;
+
+        var encontrada = false;
+        $fila.find(".ddlDetalleUmd option").each(function () {
+            var txt = ($(this).text() || "").trim().toUpperCase();
+            if (txt === "PZA" || txt === "PIEZA") {
+                encontrada = true;
+                return false;
+            }
+        });
+        if (encontrada) return true;
+
+        var umds = obtenerUmdsFila($fila);
+        return umds.some(function (u) {
+            var nombre = String(u.UMD || u.NOMBRE || u.UomName || "").trim().toUpperCase();
+            return nombre === "PZA" || nombre === "PIEZA";
+        });
+    }
+
     function obtenerUmdsFila($fila) {
         return $fila.data("umds") || [];
     }
@@ -4088,6 +4108,7 @@ PV.Detalle = (function () {
         aplicarPromoLinea: aplicarPromoLinea,
         setearFechaDesdeLotes: setearFechaDesdeLotes,
         esUmdPza: esUmdPza,
+        tieneUmdPzaHabilitada: tieneUmdPzaHabilitada,
         obtenerUmdsFila: obtenerUmdsFila,
         configurarCantidadFraccionada: configurarCantidadFraccionada,
         leerCantidadFila: leerCantidadFila,
