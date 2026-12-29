@@ -3546,13 +3546,7 @@ PV.Detalle = (function () {
                 return false;
             }
         });
-        if (encontrada) return true;
-
-        var umds = obtenerUmdsFila($fila);
-        return umds.some(function (u) {
-            var nombre = String(u.UMD || u.NOMBRE || u.UomName || "").trim().toUpperCase();
-            return nombre === "PZA" || nombre === "PIEZA";
-        });
+        return encontrada;
     }
 
     function obtenerUmdsFila($fila) {
