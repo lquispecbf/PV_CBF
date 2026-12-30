@@ -7,7 +7,7 @@ public class ClienteBloqueadoDTO
     public string? CLIENTE { get; set; }
     public string? RUC { get; set; }
     public string? MOTIVO_BLOQUEO { get; set; }
-    public bool ESTADO { get; set; }
+    public int ESTADO { get; set; }
     public int? USUARIO_CREACION { get; set; }
     public string? FECHAHORA_CREACION { get; set; }
     public int? USUARIO_MODIFICACION { get; set; }
@@ -17,7 +17,7 @@ public class ClienteBloqueadoDTO
 public class ClienteBloqueadoFiltroDTO
 {
     public string? CARCODE { get; set; }
-    public bool? ESTADO { get; set; }
+    public int? ESTADO { get; set; }
 }
 
 public class ClienteBloqueadoIdDTO
@@ -30,7 +30,7 @@ public class ClienteBloqueadoGuardarDTO
     public int ID_CLIENTE_BLOQUEADO { get; set; }
     public string CARCODE { get; set; } = string.Empty;
     public string MOTIVO_BLOQUEO { get; set; } = string.Empty;
-    public bool ESTADO { get; set; }
+    public int ESTADO { get; set; }
     public int USUARIO { get; set; }
 }
 

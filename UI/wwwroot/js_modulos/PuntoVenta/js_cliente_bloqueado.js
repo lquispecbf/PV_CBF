@@ -34,11 +34,17 @@ $(document).ready(function () {
                 {
                     data: "ESTADO", title: "ESTADO", className: "text-center", width: "190px",
                     render: function (data) {
-                        if (data) {
+                        var estado = parseInt(data, 10);
+                        if (estado === 1) {
                             return '<span class="badge badge-danger" style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:11px;">' +
                                    '<span style="background:#ffffff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,0.2);">' +
                                    '<img src="../img/anula4.png" style="width:12px;height:12px;" />' +
                                    '</span> CLIENTE BLOQUEADO</span>';
+                        } else if (estado === 2) {
+                            return '<span class="badge badge-warning" style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:11px;color:#212529;">' +
+                                   '<span style="background:#ffffff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,0.2);">' +
+                                   '<i class="fa fa-exclamation-triangle" style="color:#d39e00;font-size:11px;"></i>' +
+                                   '</span> ALERTA PUNTO DE VENTA</span>';
                         } else {
                             return '<span class="badge badge-primary" style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:11px;">' +
                                    '<span style="background:#ffffff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,0.2);">' +
@@ -59,7 +65,7 @@ $(document).ready(function () {
                     data: "ESTADO", title: "ELIMINAR", className: "text-center", width: "60px",
                     visible: _puedeGestionar,
                     render: function (data) {
-                        if (data) {
+                        if (parseInt(data, 10) > 0) {
                             return '<img src="../img/eliminar.png" class="btnEliminar" style="width:20px;height:20px;cursor:pointer;" title="Desbloquear cliente" />';
                         } else {
                             return '<img src="../img/eliminar.png" style="width:20px;height:20px;opacity:0.3;cursor:not-allowed;" title="Cliente ya desbloqueado" />';
@@ -198,7 +204,7 @@ $(document).ready(function () {
     function BUSCAR() {
         var filtro = {
             CARCODE: ($("#txtBuscarCliente").val() || "").trim(),
-            ESTADO: $("#ddlEstado").val() === "" ? null : $("#ddlEstado").val() === "1"
+            ESTADO: $("#ddlEstado").val() === "" ? null : parseInt($("#ddlEstado").val(), 10)
         };
 
         $('body').addClass('loading');
@@ -244,8 +250,9 @@ $(document).ready(function () {
         $('#txtModalNombre').val('');
         $('#txtModalRuc').val('');
         $('#txtModalMotivo').val('');
-        $('#ddlModalEstado').val('true');
-        $('#divModalEstado').hide();
+        $('#ddlModalEstado option[value="0"]').hide();
+        $('#ddlModalEstado').val('1').prop('disabled', false);
+        $('#divModalEstado').show();
         $('.btn-clear-modal-cliente').show();
         $('#modalClienteBloqueado').modal('show');
     }
@@ -276,11 +283,13 @@ $(document).ready(function () {
                 $('#txtModalNombre').val(data.CLIENTE || '');
                 $('#txtModalRuc').val(data.RUC || '');
                 $('#txtModalMotivo').val(data.MOTIVO_BLOQUEO || '');
-                $('#ddlModalEstado').val(data.ESTADO ? 'true' : 'false');
+                var estado = parseInt(data.ESTADO, 10) || 0;
+                $('#ddlModalEstado option[value="0"]').show();
+                $('#ddlModalEstado').val(String(estado));
                 $('#divModalEstado').show();
                 $('.btn-clear-modal-cliente').hide();
 
-                if (!data.ESTADO) {
+                if (estado === 0) {
                     $('#txtModalMotivo').prop('readonly', true);
                     $('#ddlModalEstado').prop('disabled', true);
                     $('#btnGuardar').prop('disabled', true);
@@ -307,7 +316,8 @@ $(document).ready(function () {
         var id = parseInt($('#txtIdClienteBloqueado').val()) || 0;
         var carcode = ($('#txtModalCliente').val() || '').trim();
         var motivo = ($('#txtModalMotivo').val() || '').trim();
-        var estado = $('#ddlModalEstado').val() === 'true';
+        var estado = parseInt($('#ddlModalEstado').val(), 10);
+        if (isNaN(estado)) estado = 1;
 
         if (!carcode || !_clienteSeleccionado) {
             Swal.fire({ type: 'warning', title: 'Datos incompletos', text: 'Debe seleccionar un cliente del listado SAP.' });
@@ -322,7 +332,7 @@ $(document).ready(function () {
             ID_CLIENTE_BLOQUEADO: id,
             CARCODE: carcode,
             MOTIVO_BLOQUEO: motivo,
-            ESTADO: id === 0 ? true : estado
+            ESTADO: id === 0 ? (estado === 2 ? 2 : 1) : estado
         };
 
         var url = id === 0
@@ -423,7 +433,7 @@ $(document).ready(function () {
 
         var filtro = {
             CARCODE: ($("#txtBuscarCliente").val() || "").trim(),
-            ESTADO: $("#ddlEstado").val() === "" ? null : $("#ddlEstado").val() === "1"
+            ESTADO: $("#ddlEstado").val() === "" ? null : parseInt($("#ddlEstado").val(), 10)
         };
 
         $('body').addClass('loading');
@@ -471,7 +481,8 @@ $(document).ready(function () {
         $('#txtModalNombre').val('');
         $('#txtModalRuc').val('');
         $('#txtModalMotivo').val('').prop('readonly', false);
-        $('#ddlModalEstado').val('true').prop('disabled', false);
+        $('#ddlModalEstado option[value="0"]').show();
+        $('#ddlModalEstado').val('1').prop('disabled', false);
         $('#divModalEstado').hide();
         $('#btnGuardar').prop('disabled', false);
         $('.btn-clear-modal-cliente').show();

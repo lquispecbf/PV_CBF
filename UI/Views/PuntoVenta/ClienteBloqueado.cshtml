@@ -108,6 +108,7 @@
                         <label>Estado</label>
                         <select id="ddlEstado" class="form-control form-control-sm">
                             <option value="1" selected>Cliente Bloqueado</option>
+                            <option value="2">Alerta Punto de Venta</option>
                             <option value="0">Cliente Desbloqueado</option>
                             <option value="">Todos</option>
                         </select>
@@ -203,8 +204,9 @@
                     <div class="col-12" id="divModalEstado" style="display:none;">
                         <label>Estado</label>
                         <select id="ddlModalEstado" class="form-control form-control-sm">
-                            <option value="true">Cliente Bloqueado</option>
-                            <option value="false">Cliente Desbloqueado</option>
+                            <option value="1">Cliente Bloqueado</option>
+                            <option value="2">Alerta Punto de Venta</option>
+                            <option value="0">Cliente Desbloqueado</option>
                         </select>
                     </div>
 
@@ -274,4 +276,4 @@
         }
     })();
 </script>
-<script src="~/js_modulos/PuntoVenta/js_cliente_bloqueado.js?v=1.0.6"></script>
+<script src="~/js_modulos/PuntoVenta/js_cliente_bloqueado.js?v=1.0.7"></script>

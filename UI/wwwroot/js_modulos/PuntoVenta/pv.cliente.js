@@ -1591,7 +1591,7 @@ PV.Cliente = (function () {
                             htmlMsg += `<p class="text-muted mb-2"><small><strong>RUC/DNI:</strong> ${rucCliente}</small></p>`;
                         }
                         htmlMsg += `</div>`;
-                        htmlMsg += `<div class="text-left" style="background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 4px; padding: 10px; color: #856404; font-size: 0.9rem;">`;
+                        htmlMsg += `<div class="text-left" style="background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; padding: 10px; color: #721c24; font-size: 0.9rem;">`;
                         htmlMsg += `<strong>Motivo del bloqueo:</strong><br>${motivoBloqueo}`;
                         htmlMsg += `</div>`;
 
@@ -1608,6 +1608,35 @@ PV.Cliente = (function () {
                                 limpiarSeleccionCliente();
                                 $("#txtClienteNombre").focus();
                             }
+                        });
+                    } else if (data && data.alerta) {
+                        PV._clienteBloqueado = false;
+                        PV._motivoBloqueo = null;
+                        if (PV.Detalle && typeof PV.Detalle.bloquearPorClienteBloqueado === "function") {
+                            PV.Detalle.bloquearPorClienteBloqueado(false);
+                        }
+
+                        const nombreCliente = ($("#txtClienteNombre").val() || "").trim();
+                        const rucCliente = ($("#txtClienteRuc").val() || "").trim();
+                        const motivoAlerta = data.motivo || "Sin motivo especificado";
+
+                        let htmlMsg = `<div class="text-center mb-2">`;
+                        if (nombreCliente) {
+                            htmlMsg += `<p class="mb-1" style="font-size: 1.05rem; font-weight: 600; color: #333;">${nombreCliente}</p>`;
+                        }
+                        if (rucCliente) {
+                            htmlMsg += `<p class="text-muted mb-2"><small><strong>RUC/DNI:</strong> ${rucCliente}</small></p>`;
+                        }
+                        htmlMsg += `</div>`;
+                        htmlMsg += `<div class="text-left" style="background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 4px; padding: 10px; color: #856404; font-size: 0.9rem;">`;
+                        htmlMsg += `<strong>Motivo de la alerta:</strong><br>${motivoAlerta}`;
+                        htmlMsg += `</div>`;
+
+                        Swal.fire({
+                            type: "warning",
+                            title: "Alerta Punto de Venta",
+                            html: htmlMsg,
+                            confirmButtonText: "Entendido"
                         });
                     } else {
                         PV._clienteBloqueado = false;
